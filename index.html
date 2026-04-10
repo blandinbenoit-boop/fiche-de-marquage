@@ -1,0 +1,474 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.app { max-width: 900px; margin: 0 auto; padding: 1rem; font-family: var(--font-sans); color: var(--color-text-primary); }
+.header { background: #1a1a2e; color: white; border-radius: var(--border-radius-lg); padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 1rem; }
+.header-icon { width: 48px; height: 48px; background: rgba(255,255,255,0.15); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.header-text h1 { font-size: 18px; font-weight: 500; margin-bottom: 2px; }
+.header-text p { font-size: 13px; opacity: 0.7; }
+.upload-zone { border: 1.5px dashed var(--color-border-secondary); border-radius: var(--border-radius-lg); padding: 2rem; text-align: center; cursor: pointer; margin-bottom: 1.5rem; background: var(--color-background-secondary); transition: border-color 0.2s; }
+.upload-zone:hover, .upload-zone.dragging { border-color: #534AB7; background: #EEEDFE; }
+.upload-zone .icon { font-size: 32px; margin-bottom: 8px; }
+.upload-zone h3 { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+.upload-zone p { font-size: 13px; color: var(--color-text-secondary); }
+#pdf-input { display: none; }
+.pdf-banner { display: none; background: var(--color-background-secondary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; margin-bottom: 1.5rem; border: 0.5px solid var(--color-border-tertiary); }
+.pdf-banner.visible { display: flex; align-items: center; gap: 12px; }
+.pdf-icon-box { width: 40px; height: 40px; background: #FCEBEB; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+.pdf-info { flex: 1; min-width: 0; }
+.pdf-info h4 { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pdf-info p { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
+.ai-status { font-size: 12px; display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.ai-btn { background: #534AB7; color: white; border: none; padding: 8px 16px; border-radius: var(--border-radius-md); font-size: 13px; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+.ai-btn:hover { background: #3C3489; }
+.ai-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.section { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.25rem; margin-bottom: 1rem; }
+.section-title { font-size: 12px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #534AB7; flex-shrink: 0; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-size: 12px; color: var(--color-text-secondary); font-weight: 500; }
+.field input, .field select, .field textarea { border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 8px 10px; font-size: 14px; background: var(--color-background-secondary); color: var(--color-text-primary); font-family: var(--font-sans); }
+.field textarea { resize: vertical; min-height: 60px; }
+.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: #534AB7; box-shadow: 0 0 0 2px rgba(83,74,183,0.15); }
+.garment-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-bottom: 12px; }
+.garment-btn { border: 1.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 10px 6px; text-align: center; cursor: pointer; font-size: 12px; color: var(--color-text-secondary); background: var(--color-background-secondary); transition: all 0.15s; }
+.garment-btn:hover { border-color: #534AB7; color: #534AB7; }
+.garment-btn.active { border-color: #534AB7; background: #EEEDFE; color: #534AB7; font-weight: 500; }
+.garment-btn .g-icon { font-size: 20px; display: block; margin-bottom: 4px; }
+.placement-diagram { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); background: var(--color-background-secondary); overflow: hidden; }
+.placement-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; min-height: 28px; }
+.tag { background: #EEEDFE; color: #534AB7; font-size: 12px; padding: 3px 10px; border-radius: 99px; display: flex; align-items: center; gap: 4px; }
+.tag .rm { cursor: pointer; opacity: 0.6; font-size: 14px; line-height: 1; }
+.logo-upload { border: 1.5px dashed var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 1.5rem; text-align: center; cursor: pointer; background: var(--color-background-secondary); min-height: 100px; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px; }
+#logo-input { display: none; }
+.status-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.status-btn { border: 1.5px solid var(--color-border-secondary); border-radius: 99px; padding: 5px 14px; font-size: 12px; cursor: pointer; background: var(--color-background-secondary); color: var(--color-text-secondary); }
+.status-btn.p-normal { background: #EAF3DE; border-color: #3B6D11; color: #27500A; }
+.status-btn.p-urgent { background: #FCEBEB; border-color: #E24B4A; color: #A32D2D; }
+.status-btn.p-vip { background: #FAEEDA; border-color: #854F0B; color: #633806; }
+.print-btn { width: 100%; background: #1a1a2e; color: white; border: none; padding: 14px; border-radius: var(--border-radius-lg); font-size: 15px; font-weight: 500; cursor: pointer; margin-top: 1rem; }
+.print-btn:hover { background: #2d2d4a; }
+.spinner { width: 12px; height: 12px; border: 2px solid #AFA9EC; border-top-color: #534AB7; border-radius: 50%; animation: spin 0.8s linear infinite; flex-shrink: 0; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (max-width: 600px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } .garment-grid { grid-template-columns: repeat(3,1fr); } }
+</style>
+
+<div class="app">
+  <div class="header">
+    <div class="header-icon">🧵</div>
+    <div class="header-text">
+      <h1>Fiche de marquage — broderie &amp; pose de logo</h1>
+      <p>Importez un bon de commande PDF pour remplir automatiquement la fiche</p>
+    </div>
+  </div>
+
+  <div class="upload-zone" id="drop-zone" onclick="document.getElementById('pdf-input').click()">
+    <div class="icon">📄</div>
+    <h3>Importer un bon de commande PDF</h3>
+    <p>Glisser-déposer ou cliquer pour sélectionner</p>
+    <input type="file" id="pdf-input" accept=".pdf">
+  </div>
+
+  <div class="pdf-banner" id="pdf-banner">
+    <div class="pdf-icon-box">📋</div>
+    <div class="pdf-info">
+      <h4 id="pdf-name">—</h4>
+      <p id="pdf-size">—</p>
+      <div class="ai-status" id="ai-status" style="display:none"></div>
+    </div>
+    <button class="ai-btn" id="analyze-btn" onclick="analyzePDF()">✦ Analyser avec l'IA</button>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="dot"></span>Informations client &amp; commande</div>
+    <div class="grid-3" style="margin-bottom:12px">
+      <div class="field"><label>Nom du client</label><input id="f-client" type="text" placeholder="Entreprise ABC"></div>
+      <div class="field"><label>N° de commande</label><input id="f-cmd" type="text" placeholder="CMD-2024-001"></div>
+      <div class="field"><label>Date de fabrication</label><input id="f-date" type="date"></div>
+    </div>
+    <div class="grid-3">
+      <div class="field"><label>Commercial responsable</label><input id="f-commercial" type="text" placeholder="Nom du commercial"></div>
+      <div class="field"><label>Délai de livraison</label><input id="f-delai" type="date"></div>
+      <div class="field"><label>Quantité totale</label><input id="f-qty" type="number" placeholder="0" min="0"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="dot"></span>Type de vêtement</div>
+    <div class="garment-grid" id="garment-grid">
+      <div class="garment-btn" data-val="Polo"><span class="g-icon">👕</span>Polo</div>
+      <div class="garment-btn" data-val="T-shirt"><span class="g-icon">👚</span>T-shirt</div>
+      <div class="garment-btn" data-val="Veste"><span class="g-icon">🧥</span>Veste</div>
+      <div class="garment-btn" data-val="Sweat"><span class="g-icon">🩱</span>Sweat</div>
+      <div class="garment-btn" data-val="Chemise"><span class="g-icon">👔</span>Chemise</div>
+      <div class="garment-btn" data-val="Casquette"><span class="g-icon">🧢</span>Casquette</div>
+      <div class="garment-btn" data-val="Sac"><span class="g-icon">👜</span>Sac</div>
+      <div class="garment-btn" data-val="Autre"><span class="g-icon">➕</span>Autre</div>
+    </div>
+    <div class="grid-3">
+      <div class="field"><label>Marque / référence article</label><input id="f-ref" type="text" placeholder="Ex. : B&amp;C BC190"></div>
+      <div class="field"><label>Coloris du vêtement</label><input id="f-coloris" type="text" placeholder="Blanc, Navy…"></div>
+      <div class="field"><label>Tailles commandées</label><input id="f-tailles" type="text" placeholder="S×5 / M×10 / L×8"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="dot"></span>Type de marquage</div>
+    <div class="grid-2" style="margin-bottom:12px">
+      <div class="field"><label>Technique de marquage</label>
+        <select id="f-technique">
+          <option value="">Sélectionner…</option>
+          <option>Broderie machine</option><option>Broderie main</option><option>Sérigraphie</option>
+          <option>Flocage vinyle</option><option>Transfert numérique DTF</option>
+          <option>Impression directe DTG</option><option>Patch tissé</option><option>Sublimation</option><option>Autre</option>
+        </select>
+      </div>
+      <div class="field"><label>Dimensions du marquage (L × H)</label><input id="f-dimensions" type="text" placeholder="8 cm × 5 cm"></div>
+    </div>
+    <div class="grid-3">
+      <div class="field"><label>Fichier logo / motif</label><input id="f-fichier" type="text" placeholder="logo_v2.dst"></div>
+      <div class="field"><label>N° programme machine</label><input id="f-prog" type="text" placeholder="PGM-447"></div>
+      <div class="field"><label>Nombre de points (broderie)</label><input id="f-points" type="text" placeholder="12 500 pts"></div>
+    </div>
+    <div class="field" style="margin-top:12px"><label>Instructions spéciales</label><textarea id="f-instructions" placeholder="Stabilisateur, support tear-away, fond de cadre…"></textarea></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="dot"></span>Couleurs de fils / encres</div>
+    <div id="thread-rows"></div>
+    <button onclick="addThreadRow()" style="margin-top:8px;background:none;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:6px 14px;font-size:13px;cursor:pointer;color:var(--color-text-secondary)">+ Ajouter une couleur</button>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="dot"></span>Emplacement du marquage</div>
+    <p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:10px">Cliquez sur la silhouette pour sélectionner les emplacements</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start">
+      <div>
+        <div class="placement-diagram">
+          <svg id="garment-svg" viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:300px">
+            <rect width="200" height="280" fill="var(--color-background-secondary)" rx="8"/>
+            <g stroke="var(--color-border-secondary)" stroke-width="1" fill="var(--color-background-primary)">
+              <path d="M70,20 Q100,10 130,20 L155,45 L140,55 L140,200 L60,200 L60,55 L45,45 Z"/>
+              <path d="M45,45 L20,70 L20,110 L60,100 L60,55 Z"/>
+              <path d="M155,45 L180,70 L180,110 L140,100 L140,55 Z"/>
+              <ellipse cx="100" cy="18" rx="18" ry="10"/>
+            </g>
+            <g id="placement-points"></g>
+          </svg>
+        </div>
+        <div class="placement-tags" id="placement-tags">
+          <span style="font-size:12px;color:var(--color-text-secondary);font-style:italic">Aucun emplacement sélectionné</span>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="field"><label>Ajouter un emplacement</label>
+          <select id="f-placement-select" onchange="addPlacementSelect()">
+            <option value="">Choisir…</option>
+            <option>Poitrine gauche</option><option>Poitrine droite</option><option>Poitrine centré</option>
+            <option>Dos centré haut</option><option>Dos centré bas</option><option>Grand dos</option>
+            <option>Manche gauche</option><option>Manche droite</option><option>Col</option>
+            <option>Devant bas</option><option>Poche poitrine</option><option>Casquette devant</option>
+            <option>Casquette côté</option><option>Bandoulière</option>
+          </select>
+        </div>
+        <div class="field"><label>Distance / repère (cm)</label><input id="f-repere" type="text" placeholder="3 cm du col, centré"></div>
+        <div class="field"><label>Hauteur de pose (cm depuis haut)</label><input id="f-hauteur" type="text" placeholder="8 cm"></div>
+        <div class="field"><label>Orientation / angle</label>
+          <select id="f-orientation">
+            <option>Droit (0°)</option><option>Incliné gauche</option><option>Incliné droite</option><option>Personnalisé</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="dot"></span>Logo client</div>
+    <div class="grid-2">
+      <div>
+        <div class="logo-upload" onclick="document.getElementById('logo-input').click()" id="logo-drop">
+          <div id="logo-placeholder"><div style="font-size:28px;margin-bottom:6px">🖼️</div><p style="font-size:13px;color:var(--color-text-secondary)">Cliquer pour importer le logo</p><p style="font-size:11px;color:var(--color-text-secondary);margin-top:4px">PNG, JPG, SVG</p></div>
+          <img id="logo-img" style="display:none;max-height:90px;max-width:100%;border-radius:4px">
+        </div>
+        <input type="file" id="logo-input" accept="image/*,.svg" onchange="handleLogo(event)">
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="field"><label>Nom du fichier logo</label><input id="f-logo-name" type="text" placeholder="logo_client.png"></div>
+        <div class="field"><label>Charte couleur (Pantone / hex)</label><input id="f-pantone" type="text" placeholder="Pantone 287C / #003DA5"></div>
+        <div class="field"><label>Version / variante</label><input id="f-logo-version" type="text" placeholder="version blanc fond sombre"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="dot"></span>Contrôle qualité &amp; suivi</div>
+    <div class="grid-3" style="margin-bottom:12px">
+      <div class="field"><label>Opérateur machine</label><input id="f-operateur" type="text" placeholder="Nom de l'agent"></div>
+      <div class="field"><label>Machine utilisée</label><input id="f-machine" type="text" placeholder="Tajima DG/ML Pro"></div>
+      <div class="field"><label>N° de tête broderie</label><input id="f-tete" type="text" placeholder="Tête 3"></div>
+    </div>
+    <div class="grid-2" style="margin-bottom:12px">
+      <div class="field"><label>Contrôle proto</label>
+        <select id="f-proto"><option value="">—</option><option>Oui — validé</option><option>Oui — en attente</option><option>Non</option></select>
+      </div>
+      <div class="field"><label>Résultat contrôle</label>
+        <select id="f-ctrl"><option value="">—</option><option>Conforme</option><option>À corriger</option><option>Refus</option></select>
+      </div>
+    </div>
+    <div class="field"><label>Observations</label><textarea id="f-obs" placeholder="Toute remarque utile pour la production…"></textarea></div>
+    <div style="margin-top:12px">
+      <div style="font-size:12px;color:var(--color-text-secondary);font-weight:500;margin-bottom:6px">Priorité</div>
+      <div class="status-row">
+        <div class="status-btn" onclick="setPriority(this,'p-normal')">Standard</div>
+        <div class="status-btn" onclick="setPriority(this,'p-urgent')">Urgent</div>
+        <div class="status-btn" onclick="setPriority(this,'p-vip')">VIP / express</div>
+      </div>
+    </div>
+  </div>
+
+  <button class="print-btn" onclick="window.print()">🖨️ Imprimer / Exporter la fiche</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+if (typeof pdfjsLib !== 'undefined') {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+
+const placements = [
+  {id:'pl', label:'Poitrine gauche', cx:80, cy:90},
+  {id:'pr', label:'Poitrine droite', cx:120, cy:90},
+  {id:'pc', label:'Poitrine centré', cx:100, cy:100},
+  {id:'dh', label:'Dos haut', cx:100, cy:130},
+  {id:'ml', label:'Manche gauche', cx:38, cy:80},
+  {id:'mr', label:'Manche droite', cx:162, cy:80},
+  {id:'col', label:'Col', cx:100, cy:30},
+];
+const active = new Set();
+
+function initPlacements() {
+  const g = document.getElementById('placement-points');
+  placements.forEach(p => {
+    const el = document.createElementNS('http://www.w3.org/2000/svg','g');
+    el.setAttribute('id','pp-'+p.id);
+    el.setAttribute('transform',`translate(${p.cx},${p.cy})`);
+    el.style.cursor = 'pointer';
+    el.onclick = () => togglePlacement(p);
+    el.innerHTML = `<circle r="7" fill="#AFA9EC" opacity="0.85"/><text x="0" y="-11" text-anchor="middle" font-size="7.5" fill="var(--color-text-secondary)" font-family="var(--font-sans)">${p.label}</text>`;
+    g.appendChild(el);
+  });
+}
+
+function togglePlacement(p) {
+  const el = document.getElementById('pp-'+p.id);
+  if (active.has(p.id)) {
+    active.delete(p.id);
+    el.querySelector('circle').setAttribute('fill','#AFA9EC');
+  } else {
+    active.add(p.id);
+    el.querySelector('circle').setAttribute('fill','#534AB7');
+  }
+  renderTags();
+}
+
+function addPlacementSelect() {
+  const sel = document.getElementById('f-placement-select');
+  const val = sel.value; if (!val) return;
+  const key = 'sel:'+val;
+  active.add(key);
+  renderTags();
+  sel.value = '';
+}
+
+function renderTags() {
+  const container = document.getElementById('placement-tags');
+  const svgLabels = placements.filter(p => active.has(p.id)).map(p => ({key:p.id, label:p.label}));
+  const selLabels = [...active].filter(k => k.startsWith('sel:')).map(k => ({key:k, label:k.slice(4)}));
+  const all = [...svgLabels, ...selLabels];
+  if (!all.length) {
+    container.innerHTML = '<span style="font-size:12px;color:var(--color-text-secondary);font-style:italic">Aucun emplacement sélectionné</span>';
+    return;
+  }
+  container.innerHTML = all.map(({key,label}) =>
+    `<span class="tag">${label}<span class="rm" onclick="removeTag('${key}')">×</span></span>`
+  ).join('');
+}
+
+function removeTag(key) {
+  active.delete(key);
+  const p = placements.find(x => x.id === key);
+  if (p) document.getElementById('pp-'+p.id).querySelector('circle').setAttribute('fill','#AFA9EC');
+  renderTags();
+}
+
+let threadCount = 0;
+function addThreadRow() {
+  const div = document.createElement('div');
+  div.style.cssText = 'display:flex;gap:8px;align-items:center;margin-bottom:8px';
+  const randColor = '#'+Math.floor(Math.random()*0xFFFFFF).toString(16).padStart(6,'0');
+  div.innerHTML = `<input type="color" value="${randColor}" style="width:32px;height:32px;border-radius:50%;border:none;cursor:pointer;padding:0;flex-shrink:0"><input type="text" placeholder="Référence fil (ex. : Madeira 1094)" style="flex:1;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:7px 10px;font-size:13px;background:var(--color-background-secondary);color:var(--color-text-primary)"><input type="text" placeholder="Zone" style="width:110px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:7px 10px;font-size:13px;background:var(--color-background-secondary);color:var(--color-text-primary)"><span onclick="this.parentElement.remove()" style="cursor:pointer;font-size:18px;color:var(--color-text-secondary);line-height:1;padding:0 4px">×</span>`;
+  document.getElementById('thread-rows').appendChild(div);
+}
+
+function setPriority(el, cls) {
+  document.querySelectorAll('.status-btn').forEach(b => b.className = 'status-btn');
+  el.classList.add(cls);
+}
+
+function handleLogo(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = document.getElementById('logo-img');
+    img.src = ev.target.result; img.style.display = 'block';
+    document.getElementById('logo-placeholder').style.display = 'none';
+    document.getElementById('f-logo-name').value = file.name;
+  };
+  reader.readAsDataURL(file);
+}
+
+const dz = document.getElementById('drop-zone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragging'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('dragging'));
+dz.addEventListener('drop', e => {
+  e.preventDefault(); dz.classList.remove('dragging');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type === 'application/pdf') loadPDF(file);
+});
+document.getElementById('pdf-input').addEventListener('change', e => {
+  if (e.target.files[0]) loadPDF(e.target.files[0]);
+});
+
+function loadPDF(file) {
+  window._pdfFile = file;
+  document.getElementById('pdf-name').textContent = file.name;
+  document.getElementById('pdf-size').textContent = (file.size/1024).toFixed(1) + ' Ko';
+  document.getElementById('pdf-banner').classList.add('visible');
+  document.getElementById('ai-status').style.display = 'none';
+}
+
+function setStatus(html, color) {
+  const el = document.getElementById('ai-status');
+  el.style.display = 'flex';
+  el.style.color = color || 'var(--color-text-secondary)';
+  el.innerHTML = html;
+}
+
+function setField(id, value) {
+  if (!value) return;
+  const el = document.getElementById(id);
+  if (el) el.value = value;
+}
+
+async function extractPDFText(file) {
+  if (typeof pdfjsLib === 'undefined') throw new Error('PDF.js non chargé');
+  const arrayBuffer = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+  let fullText = '';
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const page = await pdf.getPage(i);
+    const content = await page.getTextContent();
+    fullText += content.items.map(item => item.str).join(' ') + '\n';
+  }
+  return fullText.trim();
+}
+
+async function analyzePDF() {
+  if (!window._pdfFile) return;
+  const btn = document.getElementById('analyze-btn');
+  btn.disabled = true;
+  setStatus('<div class="spinner"></div> Extraction du texte PDF…', '#534AB7');
+
+  let pdfText = '';
+  try {
+    pdfText = await extractPDFText(window._pdfFile);
+  } catch(e) {
+    setStatus('Erreur lecture PDF : ' + e.message, '#A32D2D');
+    btn.disabled = false; return;
+  }
+
+  if (!pdfText || pdfText.length < 10) {
+    setStatus('PDF vide ou scanné (image uniquement) — remplissez manuellement', '#854F0B');
+    btn.disabled = false; return;
+  }
+
+  setStatus('<div class="spinner"></div> Analyse IA en cours…', '#534AB7');
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `Tu es un assistant expert en extraction de données pour bons de commande de broderie et marquage textile. 
+Extrais les informations du texte fourni et réponds UNIQUEMENT avec un objet JSON valide, sans texte avant ni après, sans backticks ni markdown.
+Format JSON attendu :
+{"client":"","commande":"","date_fab":"","delai":"","qty":"","technique":"","type_vetement":"","coloris":"","ref_article":"","tailles":"","dimensions":"","fichier":"","pantone":"","instructions":"","commercial":""}
+Si une info est absente, laisse la valeur vide "". Pour les dates, utilise le format YYYY-MM-DD si possible.`,
+        messages: [{
+          role: 'user',
+          content: `Voici le texte extrait du bon de commande :\n\n${pdfText.slice(0, 4000)}`
+        }]
+      })
+    });
+
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      throw new Error(err.error?.message || `HTTP ${resp.status}`);
+    }
+
+    const data = await resp.json();
+    const raw = (data.content || []).map(i => i.text || '').join('').replace(/```json|```/g,'').trim();
+
+    let parsed;
+    try { parsed = JSON.parse(raw); }
+    catch(e) { throw new Error('Réponse IA non parsable'); }
+
+    setField('f-client', parsed.client);
+    setField('f-cmd', parsed.commande);
+    setField('f-date', parsed.date_fab);
+    setField('f-delai', parsed.delai);
+    setField('f-qty', parsed.qty);
+    setField('f-coloris', parsed.coloris);
+    setField('f-ref', parsed.ref_article);
+    setField('f-tailles', parsed.tailles);
+    setField('f-dimensions', parsed.dimensions);
+    setField('f-fichier', parsed.fichier);
+    setField('f-pantone', parsed.pantone);
+    setField('f-instructions', parsed.instructions);
+    setField('f-commercial', parsed.commercial);
+
+    if (parsed.technique) {
+      const sel = document.getElementById('f-technique');
+      [...sel.options].forEach(o => {
+        if (parsed.technique && o.text.toLowerCase().includes(parsed.technique.toLowerCase().slice(0,6))) sel.value = o.value;
+      });
+    }
+    if (parsed.type_vetement) {
+      document.querySelectorAll('.garment-btn').forEach(b => {
+        if (parsed.type_vetement && b.dataset.val.toLowerCase().includes(parsed.type_vetement.toLowerCase().slice(0,4))) b.classList.add('active');
+      });
+    }
+
+    setStatus('✓ Fiche pré-remplie avec succès', '#3B6D11');
+    btn.textContent = '✓ Analysé';
+  } catch(err) {
+    setStatus('Erreur API : ' + err.message, '#A32D2D');
+    btn.disabled = false;
+    btn.textContent = '✦ Réessayer';
+  }
+}
+
+document.querySelectorAll('.garment-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.garment-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+addThreadRow();
+initPlacements();
+</script>
